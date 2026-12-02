@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/AbsaOSS/cap-infra-dns/compare/v0.2.1...v0.2.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* cosign behaviour change ([8346cd2](https://github.com/AbsaOSS/cap-infra-dns/commit/8346cd29f22547a23d93a6619c17e1ebcbe537a0))
+
 ## [0.2.1](https://github.com/AbsaOSS/cap-infra-dns/compare/v0.2.0...v0.2.1) (2026-12-02)
 
 
