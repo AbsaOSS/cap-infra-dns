@@ -5,7 +5,7 @@ go 1.25.0
 require (
 	k8s.io/apimachinery v0.35.4
 	k8s.io/component-base v0.35.4
-	k8s.io/klog/v2 v2.130.1
+	k8s.io/klog/v2 v2.140.0
 	sigs.k8s.io/cluster-api v1.13.2
 	sigs.k8s.io/controller-runtime v0.23.3
 	sigs.k8s.io/external-dns v0.15.0
