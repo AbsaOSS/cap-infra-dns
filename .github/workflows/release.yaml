@@ -67,6 +67,7 @@ jobs:
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
 
     steps:
       - uses: googleapis/release-please-action@v5
@@ -78,11 +79,6 @@ jobs:
     name: Publish Provider
     needs:
       - release
-    strategy:
-      max-parallel: 4
-      matrix:
-        go-version: [1.23.x]
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -92,18 +88,13 @@ jobs:
       - name: Install Go
         uses: actions/setup-go@v7
         with:
-          go-version: "${{ matrix.go-version }}"
+          go-version-file: go.mod
 
       - name: Install cosign
         uses: sigstore/cosign-installer@v4.1.4
       - name: Download Syft
         uses: anchore/sbom-action/download-syft@v0.24.4
-
-      - name: Setup QEMU
-        uses: docker/setup-qemu-action@v4
-      - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
       - name: Login to ghcr.io
         uses: docker/login-action@v4
         with:
@@ -118,6 +109,15 @@ jobs:
           version: latest
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CI_COMMIT_TIMESTAMP: ${{ github.event.repository.updated_at }}
           CI_COMMIT_SHA: ${{ github.sha }}
           CI_COMMIT_TAG: ${{ needs.release.outputs.tag_name }}
+      # package and push helm
+      - name: package/push helm
+        env:
+          CHART_VERSION: ${{ needs.release.outputs.version }}
+          TAG: ${{ needs.release.outputs.tag_name }}
+        run: |
+          pushd chart
+          helm package cap-infra-dns
+          helm push cap-infra-dns-$CHART_VERSION.tgz oci://ghcr.io/absaoss/karpenter
+          popd

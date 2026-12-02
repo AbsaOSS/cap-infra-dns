@@ -19,7 +19,6 @@
 !.golangci.toml
 !.golic.yaml
 !.licignore
-!Dockerfile
 !CODEOWNERS
 !README.md
 !LICENSE
