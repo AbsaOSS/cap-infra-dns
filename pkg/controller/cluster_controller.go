@@ -41,6 +41,7 @@ import (
 	"fmt"
 
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
+	externaldns "sigs.k8s.io/external-dns/apis/v1alpha1"
 	"sigs.k8s.io/external-dns/endpoint"
 
 	"k8s.io/apimachinery/pkg/runtime"
@@ -91,8 +92,8 @@ func (r *ClusterReconciler) Reconcile(ctx context.Context, req ctrl.Request) (re
 	return res, err
 }
 
-func (r *ClusterReconciler) createOrUpdateEndpoint(ctx context.Context, newEp *endpoint.DNSEndpoint) error {
-	oldEp := &endpoint.DNSEndpoint{}
+func (r *ClusterReconciler) createOrUpdateEndpoint(ctx context.Context, newEp *externaldns.DNSEndpoint) error {
+	oldEp := &externaldns.DNSEndpoint{}
 	epName := types.NamespacedName{
 		Namespace: newEp.Namespace,
 		Name:      newEp.Name,
@@ -119,8 +120,8 @@ func (r *ClusterReconciler) createOrUpdateEndpoint(ctx context.Context, newEp *e
 
 	return nil
 }
-func (r *ClusterReconciler) GenerateDNSEndpoint(ctx context.Context, req ctrl.Request) (*endpoint.DNSEndpoint, error) {
-	ep := &endpoint.DNSEndpoint{}
+func (r *ClusterReconciler) GenerateDNSEndpoint(ctx context.Context, req ctrl.Request) (*externaldns.DNSEndpoint, error) {
+	ep := &externaldns.DNSEndpoint{}
 	cluster := &clusterv1.Cluster{}
 	err := r.Get(ctx, req.NamespacedName, cluster, &client.GetOptions{})
 	ep.ObjectMeta = metav1.ObjectMeta{
@@ -147,7 +148,7 @@ func (r *ClusterReconciler) GenerateDNSEndpoint(ctx context.Context, req ctrl.Re
 		Targets:    ips,
 	}
 	endpoints = append(endpoints, record)
-	ep.Spec = endpoint.DNSEndpointSpec{
+	ep.Spec = externaldns.DNSEndpointSpec{
 		Endpoints: endpoints,
 	}
 	err = controllerutil.SetOwnerReference(cluster, ep, r.Scheme)
@@ -232,7 +233,7 @@ func (r ClusterReconciler) MachineToEndpointMapFunc(_ context.Context, o client.
 		Name:      m.Labels[clusterv1.ClusterNameLabel],
 	}
 
-	oldEp := &endpoint.DNSEndpoint{}
+	oldEp := &externaldns.DNSEndpoint{}
 	err := r.Get(ctx, epMeta, oldEp)
 	if err != nil {
 		fmt.Printf("Error %s\n", err.Error())
